@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>InstaDB — Cinematic Intro Video & Product Showcase</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b0f19;
+      color: #f3f4f6;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .ig-gradient {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    }
+    .glow-pink {
+      box-shadow: 0 0 35px rgba(225, 48, 108, 0.35);
+    }
+    .glow-blue {
+      box-shadow: 0 0 35px rgba(0, 149, 246, 0.35);
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+    }
+    .ambient-glow {
+      animation: pulseGlow 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#0b0f19] text-gray-100 min-h-screen flex flex-col items-center justify-center p-4">
+
+  <!-- MAIN VIDEO PLAYER CONTAINER -->
+  <div class="w-full max-w-4xl bg-gray-900 border border-gray-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+    
+    <!-- Top Bar -->
+    <div class="px-6 py-4 bg-gray-950/80 border-b border-gray-800 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-xl ig-gradient flex items-center justify-center shadow-lg shadow-pink-500/20 font-bold text-white text-sm">
+          📸
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold tracking-tight bg-gradient-to-r from-pink-400 via-rose-300 to-amber-300 bg-clip-text text-transparent">
+            InstaDB — Official Video Tour
+          </h1>
+          <span class="text-[10px] text-gray-400 block font-mono">CS207 / CS257 DBMS Project • IIT Indore</span>
+        </div>
+      </div>
+      
+      <div class="flex items-center space-x-2">
+        <button id="voiceToggle" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-gray-300 flex items-center space-x-1.5 transition-colors">
+          <span id="voiceIcon">🔊</span>
+          <span id="voiceStatus">Voice: ON</span>
+        </button>
+        <button id="recordBtn" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white flex items-center space-x-1.5 shadow-md shadow-rose-600/30 transition-all">
+          <span>⏺</span>
+          <span id="recordLabel">Export Video</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 16:9 VIDEO CANVAS VIEWPORT -->
+    <div class="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden select-none" id="videoViewport">
+      <!-- Background Ambient Lighting -->
+      <div id="ambientBackdrop" class="absolute inset-0 bg-gradient-to-tr from-purple-900/30 via-pink-900/20 to-blue-900/30 ambient-glow pointer-events-none"></div>
+
+      <!-- Canvas for Recording and Visual Effects -->
+      <canvas id="videoCanvas" width="1280" height="720" class="w-full h-full object-contain"></canvas>
+
+      <!-- Center Play Overlay when paused -->
+      <div id="playOverlay" class="absolute inset-0 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center cursor-pointer transition-opacity z-20">
+        <div class="w-20 h-20 rounded-full ig-gradient flex items-center justify-center shadow-2xl hover:scale-110 transition-transform">
+          <svg class="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <p class="text-xs font-semibold text-gray-300 mt-4 tracking-wide uppercase">Click to Play Intro Video</p>
+      </div>
+
+      <!-- Subtitle Bar at Bottom of Video -->
+      <div class="absolute bottom-4 left-6 right-6 bg-black/80 backdrop-blur-md px-5 py-2.5 rounded-2xl border border-gray-800/80 text-center z-10">
+        <p id="subtitleText" class="text-sm font-semibold text-gray-200 tracking-wide transition-all duration-300">
+          Loading InstaDB cinematic presentation...
+        </p>
+      </div>
+    </div>
+
+    <!-- VIDEO SCRUBBER & CONTROLS -->
+    <div class="px-6 py-4 bg-gray-950 border-t border-gray-800 space-y-3">
+      <!-- Progress Bar -->
+      <div class="relative w-full h-2 bg-gray-800 rounded-full cursor-pointer overflow-hidden" id="progressBarContainer">
+        <div id="progressBar" class="absolute top-0 left-0 h-full ig-gradient transition-all duration-100" style="width: 0%;"></div>
+      </div>
+
+      <!-- Control Buttons -->
+      <div class="flex items-center justify-between text-xs text-gray-400">
+        <div class="flex items-center space-x-4">
+          <button id="playPauseBtn" class="p-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-white transition-colors">
+            <span id="playPauseIcon">▶</span>
+          </button>
+          <button id="restartBtn" class="p-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 transition-colors">
+            ↺ Restart
+          </button>
+          <span id="timeDisplay" class="font-mono text-gray-300">00:00 / 01:10</span>
+        </div>
+
+        <!-- Scene Jump Pills -->
+        <div class="flex items-center space-x-1.5 overflow-x-auto">
+          <button onclick="jumpToScene(0)" class="scene-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[11px] font-semibold text-gray-300">1. Intro</button>
+          <button onclick="jumpToScene(1)" class="scene-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[11px] font-semibold text-gray-300">2. Architecture</button>
+          <button onclick="jumpToScene(2)" class="scene-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[11px] font-semibold text-gray-300">3. Media & Feed</button>
+          <button onclick="jumpToScene(3)" class="scene-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[11px] font-semibold text-gray-300">4. Triggers</button>
+          <button onclick="jumpToScene(4)" class="scene-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[11px] font-semibold text-gray-300">5. Transactions</button>
+          <button onclick="jumpToScene(5)" class="scene-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[11px] font-semibold text-gray-300">6. Concurrency</button>
+          <button onclick="jumpToScene(6)" class="scene-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[11px] font-semibold text-gray-300">7. Viva Lab</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT LOGIC: CANVAS RENDERING, SPEECH SYNTHESIS & RECORDER -->
+  <script>
+    const canvas = document.getElementById('videoCanvas');
+    const ctx = canvas.getContext('2d');
+    const playOverlay = document.getElementById('playOverlay');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playPauseIcon = document.getElementById('playPauseIcon');
+    const restartBtn = document.getElementById('restartBtn');
+    const progressBar = document.getElementById('progressBar');
+    const progressBarContainer = document.getElementById('progressBarContainer');
+    const timeDisplay = document.getElementById('timeDisplay');
+    const subtitleText = document.getElementById('subtitleText');
+    const voiceToggle = document.getElementById('voiceToggle');
+    const voiceStatus = document.getElementById('voiceStatus');
+    const voiceIcon = document.getElementById('voiceIcon');
+    const recordBtn = document.getElementById('recordBtn');
+    const recordLabel = document.getElementById('recordLabel');
+
+    let isPlaying = false;
+    let voiceEnabled = true;
+    let isRecording = false;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    const TOTAL_DURATION = 70; // 70 seconds total video duration
+    let currentTime = 0;
+    let lastTimestamp = 0;
+    let animationFrameId = null;
+
+    // 7 Carefully Scripted Scenes
+    const SCENES = [
+      {
+        start: 0,
+        end: 10,
+        title: "InstaDB",
+        badge: "CS207 DBMS PROJECT • IIT INDORE",
+        subtitle: "Welcome to InstaDB: A relational social media platform built from scratch on MySQL 8.0.",
+        narration: "Welcome to InstaDB, an advanced Instagram-style relational backend and web application developed for CS207 DBMS at IIT Indore.",
+        draw: (progress) => {
+          // Gradient background glow
+          const grad = ctx.createRadialGradient(640, 360, 50, 640, 360, 500);
+          grad.addColorStop(0, '#3b0764');
+          grad.addColorStop(1, '#05070d');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 1280, 720);
+
+          // Animated Logo Box
+          const scale = 1 + Math.sin(progress * Math.PI) * 0.05;
+          ctx.save();
+          ctx.translate(640, 260);
+          ctx.scale(scale, scale);
+          
+          ctx.shadowColor = '#e1306c';
+          ctx.shadowBlur = 40;
+          ctx.fillStyle = '#e1306c';
+          roundRect(ctx, -60, -60, 120, 120, 30);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '60px Plus Jakarta Sans';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('📸', 0, 5);
+          ctx.restore();
+
+          // Title & Subhead
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 54px Plus Jakarta Sans';
+          ctx.textAlign = 'center';
+          ctx.fillText('InstaDB', 640, 390);
+
+          ctx.fillStyle = '#f472b6';
+          ctx.font = 'bold 18px JetBrains Mono';
+          ctx.fillText('CS207 / CS257 DBMS COURSE PROJECT • IIT INDORE', 640, 440);
+
+          ctx.fillStyle = '#9ca3af';
+          ctx.font = '20px Plus Jakarta Sans';
+          ctx.fillText('Relational Integrity • Strict 2PL • ACID Transactions • Triggers', 640, 490);
+        }
+      },
+      {
+        start: 10,
+        end: 20,
+        title: "3-Tier System Architecture",
+        badge: "FULL-STACK INTEGRATION",
+        subtitle: "Engineered with a modern React frontend, Flask Python REST API, and 20 normalized InnoDB tables.",
+        narration: "InstaDB pairs a modern React frontend with a Python Flask API, completely backed by a twenty-table normalized MySQL database.",
+        draw: (progress) => {
+          ctx.fillStyle = '#090d16';
+          ctx.fillRect(0, 0, 1280, 720);
+
+          ctx.fillStyle = '#60a5fa';
+          ctx.font = 'bold 16px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText('FULL-STACK SYSTEM ARCHITECTURE', 640, 100);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 36px Plus Jakarta Sans';
+          ctx.fillText('How the Three Tiers Communicate', 640, 145);
+
+          // Draw 3 Tier Cards
+          const tiers = [
+            { name: '1. React 18 Frontend', desc: 'SPA • Tailwind • Lucide', color: '#0095f6', x: 220, icon: '💻' },
+            { name: '2. Flask Python Backend', desc: '5-Step Connector • %s Safe', color: '#10b981', x: 640, icon: '⚙️' },
+            { name: '3. MySQL 8.0 Engine', desc: '20 InnoDB Tables • ACID', color: '#ec4899', x: 1060, icon: '🗄️' }
+          ];
+
+          tiers.forEach(t => {
+            ctx.shadowColor = t.color;
+            ctx.shadowBlur = 20;
+            ctx.fillStyle = '#111827';
+            roundRect(ctx, t.x - 170, 240, 340, 260, 20);
+            ctx.fill();
+
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = t.color;
+            ctx.lineWidth = 2;
+            roundRect(ctx, t.x - 170, 240, 340, 260, 20);
+            ctx.stroke();
+
+            ctx.font = '40px Plus Jakarta Sans';
+            ctx.textAlign = 'center';
+            ctx.fillText(t.icon, t.x, 310);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 20px Plus Jakarta Sans';
+            ctx.fillText(t.name, t.x, 380);
+
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '14px JetBrains Mono';
+            ctx.fillText(t.desc, t.x, 420);
+          });
+
+          // Connecting Arrows
+          ctx.fillStyle = '#f59e0b';
+          ctx.font = 'bold 24px JetBrains Mono';
+          ctx.fillText('→ HTTP JSON →', 430, 370);
+          ctx.fillText('→ Port 3306 →', 850, 370);
+        }
+      },
+      {
+        start: 20,
+        end: 30,
+        title: "Stories, Carousels & Reels",
+        badge: "RICH SOCIAL MEDIA FEATURES",
+        subtitle: "Stories expire automatically at 24 hours. Reels link to audio tracks, and carousels support multi-slide ordering.",
+        narration: "Experience dynamic content delivery: ephemeral stories that expire automatically in twenty-four hours, close friends visibility rings, and vertical reels with dedicated audio tracks.",
+        draw: (progress) => {
+          ctx.fillStyle = '#080c14';
+          ctx.fillRect(0, 0, 1280, 720);
+
+          ctx.fillStyle = '#f472b6';
+          ctx.font = 'bold 16px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText('DYNAMIC CONTENT ENGINE', 640, 100);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 36px Plus Jakarta Sans';
+          ctx.fillText('Stories, Carousels & Vertical Reels', 640, 145);
+
+          // Card 1: Stories
+          drawFeatureCard(ctx, 240, 220, '24hr Ephemeral Stories', 'View: vw_active_stories\n• Public & Close Friends\n• Auto-pruned after 24 hrs\n• Live Story_View counter', '#10b981');
+          
+          // Card 2: Carousels
+          drawFeatureCard(ctx, 640, 220, 'Multi-Slide Carousels', 'Table: Post_Media\n• order_index (0 to 19)\n• Multi-table atomic insert\n• Mixed image & video support', '#0095f6');
+
+          // Card 3: Reels
+          drawFeatureCard(ctx, 1040, 220, 'Vertical Reels & Audio', 'Table: Audio & Post_Media\n• Source post must be reel\n• Dedicated audio metadata\n• Full 9:16 vertical view', '#a855f7');
+        }
+      },
+      {
+        start: 30,
+        end: 40,
+        title: "Triggers: Automated Database Tripwires",
+        badge: "ECA INTEGRITY MODEL",
+        subtitle: "10 core triggers guard data integrity, enforcing age limits, exclusive arc likes, and real-time counter updates.",
+        narration: "Integrity is guarded at the database level by ten specialized triggers, catching violations with SQLSTATE 45000 and maintaining counter statistics in real time.",
+        draw: (progress) => {
+          ctx.fillStyle = '#090a12';
+          ctx.fillRect(0, 0, 1280, 720);
+
+          ctx.fillStyle = '#fb7185';
+          ctx.font = 'bold 16px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText('DATABASE INTEGRITY TRIGGERS', 640, 100);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 36px Plus Jakarta Sans';
+          ctx.fillText('Automated Rules Catch Violations Instantly', 640, 145);
+
+          // Code Preview Box
+          ctx.fillStyle = '#030712';
+          roundRect(ctx, 160, 210, 960, 300, 16);
+          ctx.fill();
+          ctx.strokeStyle = '#374151';
+          ctx.stroke();
+
+          ctx.fillStyle = '#34d399';
+          ctx.font = '16px JetBrains Mono';
+          ctx.textAlign = 'left';
+          ctx.fillText("CREATE TRIGGER trg_user_bi BEFORE INSERT ON User FOR EACH ROW", 200, 260);
+          ctx.fillText("BEGIN", 200, 290);
+          ctx.fillText("    IF DATE_ADD(NEW.date_of_birth, INTERVAL 13 YEAR) > CURDATE() THEN", 220, 320);
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillText("        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'user must be at least 13 years old';", 240, 350);
+          ctx.fillStyle = '#34d399';
+          ctx.fillText("    END IF;", 220, 380);
+          ctx.fillText("END;", 200, 410);
+
+          // Badge: Violation intercepted
+          ctx.fillStyle = '#ef4444';
+          roundRect(ctx, 200, 440, 880, 45, 10);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 15px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText("🛡️ INTERCEPTED: ERROR 1644 (45000): user must be at least 13 years old", 640, 468);
+        }
+      },
+      {
+        start: 40,
+        end: 50,
+        title: "ACID Transactions & Savepoints",
+        badge: "ALL-OR-NOTHING EXECUTION",
+        subtitle: "Multi-table atomic commits prevent orphan records, while savepoints enable granular partial rollbacks.",
+        narration: "All critical mutations execute as ACID transactions, utilizing savepoints for partial rollbacks and ensuring zero counter drift upon account deletion.",
+        draw: (progress) => {
+          ctx.fillStyle = '#060a12';
+          ctx.fillRect(0, 0, 1280, 720);
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = 'bold 16px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText('TRANSACTION BOUNDARIES & ACID', 640, 100);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 36px Plus Jakarta Sans';
+          ctx.fillText('Commit, Rollback, and Savepoints', 640, 145);
+
+          // 3 Transaction Demonstrations
+          drawFeatureCard(ctx, 240, 220, 'TX1: Atomicity & Undo', 'START TRANSACTION;\nUPDATE User ...;\nROLLBACK;\n• Undo Log restores original\n• Zero stale buffer state', '#f59e0b');
+          drawFeatureCard(ctx, 640, 220, 'TX2: Multi-Table Publish', 'Atomic COMMIT:\n• Post (Master)\n• Post_Media (Slides)\n• Post_Hashtag (Tags)\n• All-or-nothing guarantee', '#10b981');
+          drawFeatureCard(ctx, 1040, 220, 'TX3: Nested Savepoints', 'SAVEPOINT s1;\nINSERT User 4, 5;\nROLLBACK TO SAVEPOINT s1;\n• Discards users 4 & 5\n• Keeps 1 & 2 open to COMMIT', '#8b5cf6');
+        }
+      },
+      {
+        start: 50,
+        end: 60,
+        title: "Concurrency: Strict 2PL & Deadlocks",
+        badge: "MULTI-SESSION LOCKING",
+        subtitle: "Strict two-phase locking and multi-version concurrency control in action, with automatic deadlock detection.",
+        narration: "Multi-session concurrency demonstrations illustrate strict two-phase locking, non-blocking MVCC snapshot reads, and automatic deadlock resolution.",
+        draw: (progress) => {
+          ctx.fillStyle = '#080811';
+          ctx.fillRect(0, 0, 1280, 720);
+
+          ctx.fillStyle = '#c084fc';
+          ctx.font = 'bold 16px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText('CONCURRENCY & STRICT 2PL', 640, 100);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 36px Plus Jakarta Sans';
+          ctx.fillText('Locking Matrix & Deadlock Prevention', 640, 145);
+
+          // 2 Sessions side by side
+          // Session A
+          ctx.fillStyle = '#111827';
+          roundRect(ctx, 160, 220, 460, 280, 16);
+          ctx.fill();
+          ctx.strokeStyle = '#3b82f6';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#60a5fa';
+          ctx.font = 'bold 18px JetBrains Mono';
+          ctx.textAlign = 'left';
+          ctx.fillText('SESSION A (Workbench Tab 1)', 190, 260);
+          ctx.fillStyle = '#e5e7eb';
+          ctx.font = '14px JetBrains Mono';
+          ctx.fillText('START TRANSACTION;', 190, 300);
+          ctx.fillText('SELECT ... FOR SHARE on Post 1;', 190, 335);
+          ctx.fillStyle = '#34d399';
+          ctx.fillText('-> Holds Shared (S) Lock', 190, 370);
+          ctx.fillStyle = '#e5e7eb';
+          ctx.fillText('UPDATE Post 1 ... [Waits]', 190, 410);
+
+          // Session B
+          ctx.fillStyle = '#111827';
+          roundRect(ctx, 660, 220, 460, 280, 16);
+          ctx.fill();
+          ctx.strokeStyle = '#ec4899';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#f472b6';
+          ctx.font = 'bold 18px JetBrains Mono';
+          ctx.textAlign = 'left';
+          ctx.fillText('SESSION B (Workbench Tab 2)', 690, 260);
+          ctx.fillStyle = '#e5e7eb';
+          ctx.font = '14px JetBrains Mono';
+          ctx.fillText('START TRANSACTION;', 690, 300);
+          ctx.fillText('SELECT ... FOR SHARE on Post 1;', 690, 335);
+          ctx.fillStyle = '#34d399';
+          ctx.fillText('-> Holds Shared (S) Lock', 690, 370);
+          ctx.fillStyle = '#ef4444';
+          ctx.fillText('ERROR 1213: Deadlock detected!', 690, 410);
+          ctx.fillText('-> Session B victimized & rolled back', 690, 445);
+        }
+      },
+      {
+        start: 60,
+        end: 70,
+        title: "Viva Lab: Segregated SQL Explainer",
+        badge: "EXCELLENCE IN EVALUATION",
+        subtitle: "Pure SQL segregated into transactions.sql and triggers.sql for effortless viva presentation.",
+        narration: "All SQL transactions are strictly segregated from application code, empowering you to present clean SQL with complete confidence.",
+        draw: (progress) => {
+          ctx.fillStyle = '#060a12';
+          ctx.fillRect(0, 0, 1280, 720);
+
+          ctx.fillStyle = '#f59e0b';
+          ctx.font = 'bold 16px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText('READY FOR YOUR LAB VIVA', 640, 100);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 40px Plus Jakarta Sans';
+          ctx.fillText('Complete Project Handover', 640, 150);
+
+          // Big Viva Success Card
+          ctx.fillStyle = '#111827';
+          roundRect(ctx, 220, 210, 840, 300, 20);
+          ctx.fill();
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#34d399';
+          ctx.font = 'bold 24px Plus Jakarta Sans';
+          ctx.textAlign = 'center';
+          ctx.fillText('🎯 100% Aligned with CS257 Syllabus & Notes', 640, 270);
+
+          ctx.fillStyle = '#e5e7eb';
+          ctx.font = '16px Plus Jakarta Sans';
+          ctx.fillText('✓ Segregated pure SQL in transactions.sql and triggers.sql', 640, 320);
+          ctx.fillText('✓ Live Before, Inside, and After tabular comparison cards', 640, 360);
+          ctx.fillText('✓ 5-Step Python DB API connectivity with SQL injection immunity', 640, 400);
+          ctx.fillText('✓ Full offline React 18 UI with zero Node.js / npm installation headaches', 640, 440);
+        }
+      }
+    ];
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function drawFeatureCard(ctx, cx, y, title, body, strokeColor) {
+      const w = 340;
+      const h = 280;
+      const x = cx - w / 2;
+
+      ctx.fillStyle = '#111827';
+      roundRect(ctx, x, y, w, h, 16);
+      ctx.fill();
+
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 2;
+      roundRect(ctx, x, y, w, h, 16);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 20px Plus Jakarta Sans';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, cx, y + 40);
+
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '14px JetBrains Mono';
+      ctx.textAlign = 'left';
+      const lines = body.split('\n');
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, x + 24, y + 90 + idx * 30);
+      });
+    }
+
+    let currentSceneIdx = -1;
+
+    function renderFrame(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const delta = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      if (isPlaying) {
+        currentTime += delta;
+        if (currentTime >= TOTAL_DURATION) {
+          currentTime = TOTAL_DURATION;
+          pauseVideo();
+        }
+      }
+
+      // Find current scene
+      let sceneIdx = SCENES.findIndex(s => currentTime >= s.start && currentTime < s.end);
+      if (sceneIdx === -1 && currentTime >= TOTAL_DURATION) sceneIdx = SCENES.length - 1;
+
+      if (sceneIdx !== -1) {
+        const scene = SCENES[sceneIdx];
+        const progress = (currentTime - scene.start) / (scene.end - scene.start);
+        scene.draw(progress);
+        subtitleText.textContent = scene.subtitle;
+
+        // Trigger voiceover once per scene transition if playing
+        if (sceneIdx !== currentSceneIdx) {
+          currentSceneIdx = sceneIdx;
+          highlightSceneButton(sceneIdx);
+          if (isPlaying && voiceEnabled) {
+            speakNarration(scene.narration);
+          }
+        }
+      }
+
+      // Update UI scrubbers
+      const pct = (currentTime / TOTAL_DURATION) * 100;
+      progressBar.style.width = pct + '%';
+      
+      const curM = Math.floor(currentTime / 60);
+      const curS = Math.floor(currentTime % 60);
+      const totM = Math.floor(TOTAL_DURATION / 60);
+      const totS = Math.floor(TOTAL_DURATION % 60);
+      timeDisplay.textContent = `${String(curM).padStart(2, '0')}:${String(curS).padStart(2, '0')} / ${String(totM).padStart(2, '0')}:${String(totS).padStart(2, '0')}`;
+
+      animationFrameId = requestAnimationFrame(renderFrame);
+    }
+
+    function speakNarration(text) {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.05;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function playVideo() {
+      isPlaying = true;
+      playOverlay.style.display = 'none';
+      playPauseIcon.textContent = '⏸';
+      if (currentTime >= TOTAL_DURATION) currentTime = 0;
+      lastTimestamp = performance.now();
+      if (voiceEnabled) {
+        const scene = SCENES[currentSceneIdx] || SCENES[0];
+        speakNarration(scene.narration);
+      }
+    }
+
+    function pauseVideo() {
+      isPlaying = false;
+      playOverlay.style.display = 'flex';
+      playPauseIcon.textContent = '▶';
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+
+    function jumpToScene(idx) {
+      if (idx >= 0 && idx < SCENES.length) {
+        currentTime = SCENES[idx].start;
+        currentSceneIdx = idx;
+        lastTimestamp = performance.now();
+        highlightSceneButton(idx);
+        if (isPlaying && voiceEnabled) {
+          speakNarration(SCENES[idx].narration);
+        }
+      }
+    }
+
+    function highlightSceneButton(idx) {
+      document.querySelectorAll('.scene-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('bg-pink-600', 'text-white');
+          btn.classList.remove('bg-gray-800', 'text-gray-300');
+        } else {
+          btn.classList.remove('bg-pink-600', 'text-white');
+          btn.classList.add('bg-gray-800', 'text-gray-300');
+        }
+      });
+    }
+
+    playOverlay.addEventListener('click', playVideo);
+    playPauseBtn.addEventListener('click', () => {
+      if (isPlaying) pauseVideo();
+      else playVideo();
+    });
+
+    restartBtn.addEventListener('click', () => {
+      currentTime = 0;
+      currentSceneIdx = 0;
+      lastTimestamp = performance.now();
+      playVideo();
+    });
+
+    progressBarContainer.addEventListener('click', (e) => {
+      const rect = progressBarContainer.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const pct = Math.max(0, Math.min(1, clickX / rect.width));
+      currentTime = pct * TOTAL_DURATION;
+      lastTimestamp = performance.now();
+    });
+
+    voiceToggle.addEventListener('click', () => {
+      voiceEnabled = !voiceEnabled;
+      voiceStatus.textContent = voiceEnabled ? "Voice: ON" : "Voice: OFF";
+      voiceIcon.textContent = voiceEnabled ? "🔊" : "🔇";
+      if (!voiceEnabled && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      } else if (voiceEnabled && isPlaying) {
+        const scene = SCENES[currentSceneIdx] || SCENES[0];
+        speakNarration(scene.narration);
+      }
+    });
+
+    // One-Click Video Recording & Export to File
+    recordBtn.addEventListener('click', async () => {
+      if (!isRecording) {
+        // Start recording
+        const stream = canvas.captureStream(30); // 30 FPS
+        recordedChunks = [];
+        try {
+          mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
+        } catch (e) {
+          mediaRecorder = new MediaRecorder(stream);
+        }
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) recordedChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'InstaDB_CS207_Project_Intro_Video.webm';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          recordLabel.textContent = "Export Video";
+          recordBtn.classList.remove('animate-pulse', 'bg-emerald-600');
+          recordBtn.classList.add('bg-rose-600');
+          alert("Intro video exported and saved to your Downloads folder successfully!");
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        recordLabel.textContent = "Recording...";
+        recordBtn.classList.add('animate-pulse', 'bg-emerald-600');
+        recordBtn.classList.remove('bg-rose-600');
+
+        // Restart video from beginning and play
+        currentTime = 0;
+        currentSceneIdx = 0;
+        playVideo();
+      } else {
+        // Stop recording
+        mediaRecorder.stop();
+        isRecording = false;
+        pauseVideo();
+      }
+    });
+
+    // Initial render
+    animationFrameId = requestAnimationFrame(renderFrame);
+  </script>
+</body>
+</html>

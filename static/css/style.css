@@ -1,0 +1,548 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+/* ==========================================================================
+   NEUMORPHIC GLASSMORPISM DESIGN TOKENS (DARK NEU-GLASS SYSTEM)
+   Dual-source lighting: Key light from top-left (135°), soft shadow to bottom-right
+   ========================================================================== */
+:root {
+    /* Brand Accent Colors */
+    --ig-primary: #0095f6;
+    --ig-primary-hover: #1877f2;
+    --ig-gradient: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    --ig-cf-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    
+    /* Substrate & Base Canvas */
+    --neu-bg-base: #080c16;
+    --neu-bg-subtle: #0d1322;
+    
+    /* Layer 1: Extruded Glass Surface (Translucent Convex) */
+    --neu-glass-surface: linear-gradient(145deg, rgba(26, 38, 64, 0.72) 0%, rgba(12, 18, 32, 0.62) 100%);
+    --neu-glass-surface-hover: linear-gradient(145deg, rgba(32, 48, 80, 0.82) 0%, rgba(16, 24, 42, 0.72) 100%);
+    
+    /* Neumorphic Dual-Lighting Shadows (Key Light Top-Left, Shadow Bottom-Right) */
+    --neu-shadow-extrude: 
+        10px 14px 28px rgba(0, 0, 0, 0.65), 
+        3px 4px 10px rgba(0, 0, 0, 0.4), 
+        -4px -4px 14px rgba(255, 255, 255, 0.035),
+        -1px -1px 3px rgba(255, 255, 255, 0.07);
+        
+    --neu-shadow-extrude-deep: 
+        16px 24px 45px rgba(0, 0, 0, 0.75), 
+        6px 8px 16px rgba(0, 0, 0, 0.5), 
+        -6px -6px 20px rgba(255, 255, 255, 0.04),
+        -1px -1px 4px rgba(255, 255, 255, 0.08);
+
+    --neu-shadow-button: 
+        4px 6px 12px rgba(0, 0, 0, 0.45), 
+        -2px -2px 8px rgba(255, 255, 255, 0.045),
+        inset 1px 1px 1px rgba(255, 255, 255, 0.15),
+        inset -1px -1px 1px rgba(0, 0, 0, 0.3);
+
+    /* Layer 2: Debossed / Recessed Wells (Sunken Inset Shadows) */
+    --neu-shadow-inset: 
+        inset 4px 4px 10px rgba(0, 0, 0, 0.7), 
+        inset -3px -3px 8px rgba(255, 255, 255, 0.04),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+
+    --neu-shadow-inset-soft: 
+        inset 2px 2px 6px rgba(0, 0, 0, 0.55), 
+        inset -1px -1px 4px rgba(255, 255, 255, 0.035);
+
+    /* Specular Bevel Highlights */
+    --neu-border-specular: rgba(255, 255, 255, 0.09);
+    --neu-border-top-highlight: rgba(255, 255, 255, 0.14);
+    
+    /* Glow Accents */
+    --glow-pink: 0 0 25px -4px rgba(225, 48, 108, 0.4);
+    --glow-blue: 0 0 25px -4px rgba(0, 149, 246, 0.4);
+    --glow-emerald: 0 0 25px -4px rgba(16, 185, 129, 0.4);
+}
+
+/* ==========================================================================
+   BASE DOCUMENT & AMBIENT AURORA CANVAS
+   ========================================================================== */
+html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--neu-bg-base);
+    color: #f1f5f9;
+    overflow-x: hidden;
+    position: relative;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Multi-Point Ambient Lighting (Gives soft atmospheric refraction through the glass) */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: 
+        radial-gradient(circle at 10% 12%, rgba(225, 48, 108, 0.11) 0%, transparent 42%),
+        radial-gradient(circle at 90% 80%, rgba(99, 102, 241, 0.10) 0%, transparent 48%),
+        radial-gradient(circle at 50% 25%, rgba(14, 165, 233, 0.06) 0%, transparent 55%),
+        radial-gradient(circle at 20% 75%, rgba(131, 58, 180, 0.07) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* High-Tech Fine Micro-Grid Texture */
+body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+#root {
+    position: relative;
+    z-index: 1;
+}
+
+/* Typography tokens */
+code, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace !important;
+    letter-spacing: -0.02em;
+}
+
+/* Custom Text Selection */
+::selection {
+    background: #e1306c;
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   MINIMALIST SLEEK SCROLLBAR (Recessed Track + Pill Thumb)
+   ========================================================================== */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(6, 10, 18, 0.8);
+    box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.5);
+}
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 100%);
+    border-radius: 9999px;
+    box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.15) 100%);
+}
+
+/* ==========================================================================
+   LAYER 1: EXTRUDED NEUMORPHIC GLASS PANELS (.glass-panel & .glass-card)
+   Layered, frosted, beveled, with dual light/dark elevation
+   ========================================================================== */
+.glass-panel {
+    background: var(--neu-glass-surface) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    border: 1px solid var(--neu-border-specular) !important;
+    border-top: 1px solid var(--neu-border-top-highlight) !important;
+    box-shadow: var(--neu-shadow-extrude) !important;
+    border-radius: 1.25rem !important;
+    transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    position: relative;
+}
+
+.glass-panel:hover {
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    border-top-color: rgba(255, 255, 255, 0.28) !important;
+    box-shadow: var(--neu-shadow-extrude-deep), 0 0 25px -5px rgba(225, 48, 108, 0.15) !important;
+}
+
+.glass-card {
+    background: linear-gradient(145deg, rgba(28, 40, 68, 0.6) 0%, rgba(14, 20, 36, 0.5) 100%) !important;
+    backdrop-filter: blur(16px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 6px 8px 18px rgba(0, 0, 0, 0.45), -2px -2px 8px rgba(255, 255, 255, 0.03) !important;
+    border-radius: 0.95rem !important;
+    transition: all 0.22s ease !important;
+}
+
+.glass-card:hover {
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 8px 12px 24px rgba(0, 0, 0, 0.55), -3px -3px 10px rgba(255, 255, 255, 0.045) !important;
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   LEFT NAVIGATION SIDEBAR (Extruded Frosted Glass Monolith)
+   ========================================================================== */
+aside {
+    background: linear-gradient(180deg, rgba(10, 15, 28, 0.92) 0%, rgba(7, 10, 18, 0.95) 100%) !important;
+    backdrop-filter: blur(32px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 
+        12px 0 35px rgba(0, 0, 0, 0.6), 
+        inset -1px 0 1px rgba(255, 255, 255, 0.05),
+        inset 1px 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Brand Camera Icon (Embossed convex jewel) */
+aside .w-10.h-10 {
+    box-shadow: 
+        4px 6px 14px rgba(0, 0, 0, 0.5), 
+        -2px -2px 8px rgba(255, 255, 255, 0.12),
+        inset 1px 1px 2px rgba(255, 255, 255, 0.35),
+        0 0 24px rgba(225, 48, 108, 0.5) !important;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+}
+aside .w-10.h-10:hover {
+    transform: scale(1.08) rotate(-4deg);
+    box-shadow: 
+        6px 8px 20px rgba(0, 0, 0, 0.6), 
+        0 0 32px rgba(225, 48, 108, 0.75) !important;
+}
+
+/* Navigation Buttons (Tactile extruded pills with inset active states) */
+nav button {
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    position: relative;
+    border: 1px solid transparent;
+}
+
+nav button:hover {
+    transform: translateX(4px);
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 3px 4px 10px rgba(0, 0, 0, 0.3), -1px -1px 4px rgba(255, 255, 255, 0.03);
+}
+
+/* Active Nav Item: Distinct embossed neu-glass pill */
+nav button.bg-gray-800 {
+    background: linear-gradient(135deg, rgba(35, 48, 80, 0.85) 0%, rgba(18, 25, 42, 0.75) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.24) !important;
+    box-shadow: 
+        4px 6px 14px rgba(0, 0, 0, 0.45), 
+        -2px -2px 6px rgba(255, 255, 255, 0.04),
+        inset 1px 1px 1px rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Special Viva Lab button: Luminous gradient with rich depth */
+nav button.bg-gradient-to-r.from-purple-600 {
+    box-shadow: 
+        4px 6px 16px rgba(0, 0, 0, 0.5), 
+        -2px -2px 6px rgba(255, 255, 255, 0.1),
+        0 0 25px rgba(225, 48, 108, 0.4) !important;
+}
+
+/* Primary "Create Post" Button (Embossed Action Hero) */
+aside button.bg-gradient-to-r.from-igBlue {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 
+        4px 6px 16px rgba(0, 0, 0, 0.45), 
+        -2px -2px 6px rgba(255, 255, 255, 0.1),
+        inset 1px 1px 1px rgba(255, 255, 255, 0.3),
+        0 4px 22px rgba(0, 149, 246, 0.4) !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+aside button.bg-gradient-to-r.from-igBlue:hover {
+    transform: translateY(-2px);
+    box-shadow: 
+        6px 10px 22px rgba(0, 0, 0, 0.55), 
+        0 6px 30px rgba(0, 149, 246, 0.6) !important;
+}
+aside button.bg-gradient-to-r.from-igBlue:active {
+    transform: scale(0.98);
+    box-shadow: var(--neu-shadow-inset) !important;
+}
+
+/* User Switcher Card at bottom: Sunken well with embossed inner avatar */
+aside .bg-gray-900 {
+    background: rgba(8, 12, 22, 0.85) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    box-shadow: var(--neu-shadow-inset-soft) !important;
+}
+
+/* ==========================================================================
+   STORIES TRAY (Layered Floating Slabs & Sunken Avatar Wells)
+   ========================================================================== */
+.glass-panel.p-4.rounded-2xl.flex {
+    box-shadow: var(--neu-shadow-extrude) !important;
+}
+
+/* Sunken Avatar Well for each Story */
+.story-ring-active {
+    background: var(--ig-gradient);
+    padding: 3px;
+    border-radius: 9999px;
+    display: inline-block;
+    box-shadow: 
+        4px 6px 14px rgba(0, 0, 0, 0.5), 
+        -2px -2px 6px rgba(255, 255, 255, 0.06),
+        0 0 16px rgba(225, 48, 108, 0.45);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+    animation: storyNeuPulse 3s infinite ease-in-out;
+}
+
+@keyframes storyNeuPulse {
+    0%, 100% {
+        box-shadow: 4px 6px 14px rgba(0, 0, 0, 0.5), 0 0 14px rgba(225, 48, 108, 0.4);
+    }
+    50% {
+        box-shadow: 6px 8px 18px rgba(0, 0, 0, 0.6), 0 0 24px rgba(225, 48, 108, 0.65);
+    }
+}
+
+.story-ring-active:hover {
+    transform: scale(1.08);
+}
+
+.story-ring-cf {
+    background: var(--ig-cf-gradient);
+    padding: 3px;
+    border-radius: 9999px;
+    display: inline-block;
+    box-shadow: 
+        4px 6px 14px rgba(0, 0, 0, 0.5), 
+        -2px -2px 6px rgba(255, 255, 255, 0.06),
+        0 0 16px rgba(16, 185, 129, 0.45);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+}
+
+.story-ring-cf:hover {
+    transform: scale(1.08);
+}
+
+.story-ring-viewed {
+    background: rgba(75, 85, 99, 0.5);
+    padding: 2.5px;
+    border-radius: 9999px;
+    display: inline-block;
+    box-shadow: var(--neu-shadow-inset-soft);
+}
+
+/* ==========================================================================
+   POST CARDS (Multi-Layered Extruded Glass Slabs + Recessed Media)
+   ========================================================================== */
+.max-w-xl .glass-panel {
+    border-radius: 1.35rem !important;
+    box-shadow: var(--neu-shadow-extrude) !important;
+}
+
+.max-w-xl .glass-panel:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--neu-shadow-extrude-deep), 0 0 25px -4px rgba(225, 48, 108, 0.16) !important;
+}
+
+/* Media Well: Recessed inner frame for carousel images and videos */
+.max-w-xl .glass-panel .aspect-square,
+.max-w-xl .glass-panel .relative.bg-black {
+    background: #040710 !important;
+    border-top: 1px solid rgba(0, 0, 0, 0.8) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.8), inset 0 -6px 16px rgba(0, 0, 0, 0.8) !important;
+}
+
+/* Bouncy Like Heart Pop Animation */
+@keyframes heartPop {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.4) rotate(-6deg); }
+    50% { transform: scale(1.15) rotate(6deg); }
+    75% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+}
+
+.animate-heart {
+    animation: heartPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.7));
+}
+
+/* Action button micro-interactions */
+.p-3 button svg {
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease, filter 0.2s ease;
+}
+
+.p-3 button:hover svg {
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.35));
+}
+
+.p-3 button:active svg {
+    transform: scale(0.9);
+}
+
+/* Threaded comments connector line with subtle glow */
+.border-l-2.border-gray-800 {
+    border-left-color: rgba(225, 48, 108, 0.4) !important;
+    box-shadow: -2px 0 6px rgba(225, 48, 108, 0.2);
+}
+
+/* ==========================================================================
+   LAYER 2: DEBOSSED / RECESSED WELLS (Inputs, Textareas, Selects)
+   These look physically carved INTO the frosted glass slab!
+   ========================================================================== */
+input[type="text"], 
+input[type="password"], 
+input[type="search"], 
+textarea, 
+select {
+    background: rgba(8, 12, 22, 0.82) !important;
+    border: 1px solid rgba(0, 0, 0, 0.7) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+    box-shadow: var(--neu-shadow-inset) !important;
+    border-radius: 0.75rem !important;
+    color: #f1f5f9 !important;
+    transition: all 0.22s ease !important;
+}
+
+input:focus, 
+textarea:focus, 
+select:focus {
+    outline: none !important;
+    border-color: rgba(225, 48, 108, 0.6) !important;
+    border-top-color: rgba(225, 48, 108, 0.8) !important;
+    box-shadow: 
+        inset 3px 3px 8px rgba(0, 0, 0, 0.8), 
+        inset -2px -2px 6px rgba(255, 255, 255, 0.05),
+        0 0 0 3px rgba(225, 48, 108, 0.2),
+        0 0 16px rgba(225, 48, 108, 0.3) !important;
+    background: rgba(10, 15, 28, 0.95) !important;
+}
+
+/* Interactive Button Tactile Pressed Feel */
+button:active {
+    transform: scale(0.97);
+}
+
+/* ==========================================================================
+   CYBERPUNK TERMINAL & VIVA LAB STYLING (Sunken Cathode Well)
+   ========================================================================== */
+.font-mono.bg-black,
+.font-mono.bg-gray-950,
+pre.bg-black {
+    background: #040711 !important;
+    border: 1px solid rgba(0, 0, 0, 0.8) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 0.85rem !important;
+    box-shadow: var(--neu-shadow-inset) !important;
+    position: relative;
+}
+
+/* Live pulsing LED indicator dots with ambient bloom */
+.w-2\.5.h-2\.5.rounded-full.bg-emerald-400,
+.w-2.h-2.rounded-full.bg-emerald-400 {
+    box-shadow: 0 0 12px #34d399, 0 0 20px rgba(52, 211, 153, 0.4);
+}
+
+.w-2\.5.h-2\.5.rounded-full.bg-amber-400,
+.w-2.h-2.rounded-full.bg-amber-400 {
+    box-shadow: 0 0 12px #fbbf24, 0 0 20px rgba(251, 191, 36, 0.4);
+}
+
+/* Terminal Buttons: Embossed convex neu-buttons */
+button.font-mono {
+    box-shadow: var(--neu-shadow-button);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    transition: all 0.2s ease;
+}
+button.font-mono:hover {
+    border-color: rgba(56, 189, 248, 0.5);
+    box-shadow: 6px 8px 16px rgba(0, 0, 0, 0.5), 0 0 16px rgba(56, 189, 248, 0.3);
+    transform: translateY(-1px);
+}
+button.font-mono:active {
+    box-shadow: var(--neu-shadow-inset);
+    transform: scale(0.98);
+}
+
+/* ==========================================================================
+   SCHEMA VISUALIZER CARDS (Layered Floating Neu-Tiles)
+   ========================================================================== */
+.grid .glass-panel {
+    border-radius: 1rem !important;
+    box-shadow: var(--neu-shadow-extrude) !important;
+    transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.grid .glass-panel:hover {
+    transform: translateY(-4px);
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    border-top-color: rgba(56, 189, 248, 0.7) !important;
+    box-shadow: var(--neu-shadow-extrude-deep), 0 0 25px -4px rgba(56, 189, 248, 0.25) !important;
+}
+
+/* Primary Key Pill Specular Glow */
+.text-yellow-400.font-semibold {
+    text-shadow: 0 0 14px rgba(250, 204, 21, 0.5);
+}
+
+/* ==========================================================================
+   MODALS, OVERLAYS & DIALOGS (Highest Z-Index Floating Neu-Planes)
+   ========================================================================== */
+.fixed.inset-0.bg-black\/70,
+.fixed.inset-0.bg-black\/80,
+.fixed.inset-0.bg-black\/60,
+.fixed.inset-0.bg-black\/75 {
+    backdrop-filter: blur(20px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+    background-color: rgba(3, 6, 15, 0.82) !important;
+    animation: modalBackdropFade 0.22s ease-out forwards;
+}
+
+@keyframes modalBackdropFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes modalZoomIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.94) translateY(16px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.fixed.inset-0 .glass-panel,
+.fixed.inset-0 .bg-gray-900,
+.fixed.inset-0 .bg-igDark {
+    animation: modalZoomIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.26) !important;
+    box-shadow: 
+        24px 35px 70px rgba(0, 0, 0, 0.85), 
+        8px 12px 25px rgba(0, 0, 0, 0.6), 
+        -8px -8px 24px rgba(255, 255, 255, 0.05),
+        0 0 40px -5px rgba(225, 48, 108, 0.25) !important;
+}
+
+/* ==========================================================================
+   SMOOTH FADE-IN & TRANSITION UTILITIES
+   ========================================================================== */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
